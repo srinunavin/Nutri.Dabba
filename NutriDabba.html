@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Nutrient Calculator</title>
+    <style>
+        :root {
+            --primary: #4facfe;
+            --secondary: #00f2fe;
+            --accent: #667eea;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #51cf66;
+            --warning: #ffd43b;
+            --danger: #ff6b6b;
+            --info: #339af0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .calculator-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .calculator-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .calculator-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .calculator-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .calculator-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .calculator-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-section, .results-section {
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 5px;
+        }
+
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-option input {
+            width: auto;
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: 600;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .result-card {
+            background: var(--light);
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .result-card h3 {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .result-unit {
+            font-size: 0.9rem;
+            color: #888;
+            margin-left: 3px;
+        }
+
+        .macronutrients {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        .macro-card {
+            background: #f0f7ff;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            border-top: 4px solid;
+        }
+
+        .protein {
+            border-color: var(--danger);
+        }
+
+        .carbs {
+            border-color: var(--success);
+        }
+
+        .fat {
+            border-color: var(--warning);
+        }
+
+        .macro-card h3 {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .macro-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .protein .macro-value {
+            color: var(--danger);
+        }
+
+        .carbs .macro-value {
+            color: var(--success);
+        }
+
+        .fat .macro-value {
+            color: var(--warning);
+        }
+
+        .health-notes {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff9db;
+            border-radius: 8px;
+            border-left: 4px solid var(--warning);
+        }
+
+        .health-notes h3 {
+            color: #e67700;
+            margin-bottom: 10px;
+        }
+
+        .health-notes ul {
+            padding-left: 20px;
+        }
+
+        .health-notes li {
+            margin-bottom: 5px;
+        }
+
+        .micronutrients {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .micro-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 12px;
+            border-left: 3px solid var(--info);
+        }
+
+        .micro-card h3 {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .micro-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--info);
+        }
+
+        .tab-container {
+            margin-top: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #e1e1e1;
+            margin-bottom: 15px;
+        }
+
+        .tab {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="calculator-card">
+            <div class="calculator-header">
+                <h1>Advanced Nutrient Calculator</h1>
+                <p>Calculate your daily nutritional needs based on your body, activity level, and health conditions</p>
+            </div>
+            
+            <div class="calculator-body">
+                <div class="input-section">
+                    <h2 class="section-title">Personal Information</h2>
+                    
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" min="1" max="120" value="30">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="weight">Weight (kg)</label>
+                        <input type="number" id="weight" min="1" max="300" value="70">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="height">Height (cm)</label>
+                        <input type="number" id="height" min="50" max="250" value="170">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Activity Level</label>
+                        <select id="activity">
+                            <option value="1.2">Sedentary (little or no exercise)</option>
+                            <option value="1.375">Lightly Active (light exercise 1-3 days/week)</option>
+                            <option value="1.55" selected>Moderately Active (moderate exercise 3-5 days/week)</option>
+                            <option value="1.725">Very Active (hard exercise 6-7 days/week)</option>
+                            <option value="1.9">Extremely Active (very hard exercise, physical job)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Goal</label>
+                        <select id="goal">
+                            <option value="maintain" selected>Maintain Weight</option>
+                            <option value="lose">Lose Weight</option>
+                            <option value="gain">Gain Weight</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Health Conditions</label>
+                        <div class="checkbox-group">
+                            <div class="checkbox-option">
+                                <input type="checkbox" id="diabetes">
+                                <label for="diabetes" style="display: inline;">Diabetes</label>
+                            </div>
+                            <div class="checkbox-option">
+                                <input type="checkbox" id="hypertension">
+                                <label for="hypertension" style="display: inline;">Hypertension</label>
+                            </div>
+                            <div class="checkbox-option">
+                                <input type="checkbox" id="pregnancy">
+                                <label for="pregnancy" style="display: inline;">Pregnancy</label>
+                            </div>
+                            <div class="checkbox-option">
+                                <input type="checkbox" id="pcod">
+                                <label for="pcod" style="display: inline;">PCOD/PCOS</label>
+                            </div>
+                            <div class="checkbox-option">
+                                <input type="checkbox" id="thyroid">
+                                <label for="thyroid" style="display: inline;">Thyroid Issues</label>
+                            </div>
+                            <div class="checkbox-option">
+                                <input type="checkbox" id="heart">
+                                <label for="heart" style="display: inline;">Heart Disease</label>
+                            </div>
+                            <div class="checkbox-option">
+                                <input type="checkbox" id="kidney">
+                                <label for="kidney" style="display: inline;">Kidney Disease</label>
+                            </div>
+                            <div class="checkbox-option">
+                                <input type="checkbox" id="osteoporosis">
+                                <label for="osteoporosis" style="display: inline;">Osteoporosis</label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="calculate-btn">Calculate My Nutrients</button>
+                </div>
+                
+                <div class="results-section">
+                    <h2 class="section-title">Your Daily Requirements</h2>
+                    
+                    <div class="results-grid">
+                        <div class="result-card">
+                            <h3>Calories</h3>
+                            <div class="result-value">-<span class="result-unit">kcal</span></div>
+                        </div>
+                        <div class="result-card">
+                            <h3>Protein</h3>
+                            <div class="result-value">-<span class="result-unit">g</span></div>
+                        </div>
+                        <div class="result-card">
+                            <h3>Carbohydrates</h3>
+                            <div class="result-value">-<span class="result-unit">g</span></div>
+                        </div>
+                        <div class="result-card">
+                            <h3>Fat</h3>
+                            <div class="result-value">-<span class="result-unit">g</span></div>
+                        </div>
+                        <div class="result-card">
+                            <h3>Fiber</h3>
+                            <div class="result-value">-<span class="result-unit">g</span></div>
+                        </div>
+                        <div class="result-card">
+                            <h3>Water</h3>
+                            <div class="result-value">-<span class="result-unit">L</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="macronutrients">
+                        <div class="macro-card protein">
+                            <h3>Protein</h3>
+                            <div class="macro-value">- g</div>
+                            <div class="macro-percent">- %</div>
+                        </div>
+                        <div class="macro-card carbs">
+                            <h3>Carbs</h3>
+                            <div class="macro-value">- g</div>
+                            <div class="macro-percent">- %</div>
+                        </div>
+                        <div class="macro-card fat">
+                            <h3>Fat</h3>
+                            <div class="macro-value">- g</div>
+                            <div class="macro-percent">- %</div>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-container">
+                        <div class="tabs">
+                            <div class="tab active" data-tab="micronutrients">Micronutrients</div>
+                            <div class="tab" data-tab="recommendations">Recommendations</div>
+                        </div>
+                        
+                        <div class="tab-content active" id="micronutrients-tab">
+                            <div class="micronutrients">
+                                <div class="micro-card">
+                                    <h3>Calcium</h3>
+                                    <div class="micro-value">- mg</div>
+                                </div>
+                                <div class="micro-card">
+                                    <h3>Iron</h3>
+                                    <div class="micro-value">- mg</div>
+                                </div>
+                                <div class="micro-card">
+                                    <h3>Magnesium</h3>
+                                    <div class="micro-value">- mg</div>
+                                </div>
+                                <div class="micro-card">
+                                    <h3>Zinc</h3>
+                                    <div class="micro-value">- mg</div>
+                                </div>
+                                <div class="micro-card">
+                                    <h3>Vitamin D</h3>
+                                    <div class="micro-value">- IU</div>
+                                </div>
+                                <div class="micro-card">
+                                    <h3>Vitamin B12</h3>
+                                    <div class="micro-value">- mcg</div>
+                                </div>
+                                <div class="micro-card">
+                                    <h3>Folate</h3>
+                                    <div class="micro-value">- mcg</div>
+                                </div>
+                                <div class="micro-card">
+                                    <h3>Iodine</h3>
+                                    <div class="micro-value">- mcg</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="tab-content" id="recommendations-tab">
+                            <div class="health-notes">
+                                <h3>Health Recommendations</h3>
+                                <ul id="recommendations-list">
+                                    <li>Enter your information and click calculate to see personalized recommendations.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('calculate-btn').addEventListener('click', calculateNutrients);
+        
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab
+                this.classList.add('active');
+                
+                // Show corresponding content
+                const tabId = this.getAttribute('data-tab');
+                document.getElementById(`${tabId}-tab`).classList.add('active');
+            });
+        });
+
+        function calculateNutrients() {
+            // Get input values
+            const age = parseInt(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const activity = parseFloat(document.getElementById('activity').value);
+            const goal = document.getElementById('goal').value;
+            const diabetes = document.getElementById('diabetes').checked;
+            const hypertension = document.getElementById('hypertension').checked;
+            const pregnancy = document.getElementById('pregnancy').checked;
+            const pcod = document.getElementById('pcod').checked;
+            const thyroid = document.getElementById('thyroid').checked;
+            const heart = document.getElementById('heart').checked;
+            const kidney = document.getElementById('kidney').checked;
+            const osteoporosis = document.getElementById('osteoporosis').checked;
+
+            // Calculate BMR (Basal Metabolic Rate) using Mifflin-St Jeor Equation
+            let bmr;
+            if (gender === 'male') {
+                bmr = 10 * weight + 6.25 * height - 5 * age + 5;
+            } else {
+                bmr = 10 * weight + 6.25 * height - 5 * age - 161;
+            }
+
+            // Calculate TDEE (Total Daily Energy Expenditure)
+            let tdee = bmr * activity;
+
+            // Adjust calories based on goal
+            let calories;
+            switch(goal) {
+                case 'lose':
+                    calories = tdee * 0.85; // 15% deficit for weight loss
+                    break;
+                case 'gain':
+                    calories = tdee * 1.15; // 15% surplus for weight gain
+                    break;
+                default:
+                    calories = tdee; // Maintain weight
+            }
+
+            // Calculate macronutrients (standard distribution)
+            let proteinPercentage = 0.25;
+            let fatPercentage = 0.25;
+            let carbPercentage = 0.50;
+
+            // Adjust macronutrients based on health conditions
+            if (diabetes) {
+                proteinPercentage = 0.30;
+                carbPercentage = 0.40;
+                fatPercentage = 0.30;
+            }
+
+            if (pcod) {
+                proteinPercentage = 0.30;
+                carbPercentage = 0.40;
+                fatPercentage = 0.30;
+            }
+
+            if (thyroid) {
+                proteinPercentage = 0.25;
+                carbPercentage = 0.45;
+                fatPercentage = 0.30;
+            }
+
+            if (heart) {
+                proteinPercentage = 0.20;
+                carbPercentage = 0.55;
+                fatPercentage = 0.25;
+            }
+
+            if (kidney) {
+                proteinPercentage = 0.15; // Lower protein for kidney issues
+                carbPercentage = 0.60;
+                fatPercentage = 0.25;
+            }
+
+            if (pregnancy) {
+                proteinPercentage = 0.20;
+                carbPercentage = 0.55;
+                fatPercentage = 0.25;
+                calories += 300; // Additional calories for pregnancy
+            }
+
+            // Calculate macronutrient grams
+            const proteinGrams = Math.round((calories * proteinPercentage) / 4);
+            const fatGrams = Math.round((calories * fatPercentage) / 9);
+            const carbGrams = Math.round((calories * carbPercentage) / 4);
+
+            // Calculate other nutrients
+            const fiber = Math.max(25, Math.round(weight * 0.36)); // At least 25g
+            const water = (weight * 0.033).toFixed(1); // Roughly 33ml per kg of body weight
+
+            // Calculate micronutrients
+            const calcium = calculateCalcium(age, gender, pregnancy, osteoporosis);
+            const iron = calculateIron(age, gender, pregnancy);
+            const magnesium = calculateMagnesium(age, gender);
+            const zinc = calculateZinc(age, gender);
+            const vitaminD = calculateVitaminD(age);
+            const vitaminB12 = calculateVitaminB12(age);
+            const folate = calculateFolate(age, pregnancy);
+            const iodine = calculateIodine(age, pregnancy, thyroid);
+
+            // Update results
+            document.querySelectorAll('.result-card')[0].querySelector('.result-value').innerHTML = 
+                Math.round(calories) + '<span class="result-unit">kcal</span>';
+            document.querySelectorAll('.result-card')[1].querySelector('.result-value').innerHTML = 
+                proteinGrams + '<span class="result-unit">g</span>';
+            document.querySelectorAll('.result-card')[2].querySelector('.result-value').innerHTML = 
+                carbGrams + '<span class="result-unit">g</span>';
+            document.querySelectorAll('.result-card')[3].querySelector('.result-value').innerHTML = 
+                fatGrams + '<span class="result-unit">g</span>';
+            document.querySelectorAll('.result-card')[4].querySelector('.result-value').innerHTML = 
+                fiber + '<span class="result-unit">g</span>';
+            document.querySelectorAll('.result-card')[5].querySelector('.result-value').innerHTML = 
+                water + '<span class="result-unit">L</span>';
+
+            // Update macronutrient breakdown
+            document.querySelector('.protein .macro-value').textContent = proteinGrams + ' g';
+            document.querySelector('.protein .macro-percent').textContent = Math.round(proteinPercentage * 100) + '%';
+            document.querySelector('.carbs .macro-value').textContent = carbGrams + ' g';
+            document.querySelector('.carbs .macro-percent').textContent = Math.round(carbPercentage * 100) + '%';
+            document.querySelector('.fat .macro-value').textContent = fatGrams + ' g';
+            document.querySelector('.fat .macro-percent').textContent = Math.round(fatPercentage * 100) + '%';
+
+            // Update micronutrients
+            document.querySelectorAll('.micro-card')[0].querySelector('.micro-value').textContent = calcium + ' mg';
+            document.querySelectorAll('.micro-card')[1].querySelector('.micro-value').textContent = iron + ' mg';
+            document.querySelectorAll('.micro-card')[2].querySelector('.micro-value').textContent = magnesium + ' mg';
+            document.querySelectorAll('.micro-card')[3].querySelector('.micro-value').textContent = zinc + ' mg';
+            document.querySelectorAll('.micro-card')[4].querySelector('.micro-value').textContent = vitaminD + ' IU';
+            document.querySelectorAll('.micro-card')[5].querySelector('.micro-value').textContent = vitaminB12 + ' mcg';
+            document.querySelectorAll('.micro-card')[6].querySelector('.micro-value').textContent = folate + ' mcg';
+            document.querySelectorAll('.micro-card')[7].querySelector('.micro-value').textContent = iodine + ' mcg';
+
+            // Generate health recommendations
+            const recommendations = generateRecommendations(age, gender, weight, height, 
+                diabetes, hypertension, pregnancy, pcod, thyroid, heart, kidney, osteoporosis, goal);
+            
+            const recommendationsList = document.getElementById('recommendations-list');
+            recommendationsList.innerHTML = '';
+            recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.textContent = rec;
+                recommendationsList.appendChild(li);
+            });
+        }
+
+        // Micronutrient calculation functions
+        function calculateCalcium(age, gender, pregnancy, osteoporosis) {
+            let calcium = 1000; // Default for adults
+            
+            if (age > 50) calcium = 1200;
+            if (gender === 'female' && age > 50) calcium = 1200;
+            if (pregnancy) calcium = 1000;
+            if (osteoporosis) calcium = 1200;
+            
+            return calcium;
+        }
+
+        function calculateIron(age, gender, pregnancy) {
+            if (pregnancy) return 27;
+            if (gender === 'female' && age >= 19 && age <= 50) return 18;
+            return 8; // Default for men and postmenopausal women
+        }
+
+        function calculateMagnesium(age, gender) {
+            if (gender === 'male') {
+                if (age >= 19 && age <= 30) return 400;
+                if (age >= 31) return 420;
+            } else {
+                if (age >= 19 && age <= 30) return 310;
+                if (age >= 31) return 320;
+            }
+            return 400; // Default
+        }
+
+        function calculateZinc(age, gender) {
+            if (gender === 'male') return 11;
+            return 8; // Female
+        }
+
+        function calculateVitaminD(age) {
+            if (age <= 70) return 600;
+            return 800; // Over 70
+        }
+
+        function calculateVitaminB12(age) {
+            return 2.4; // Same for all adults
+        }
+
+        function calculateFolate(age, pregnancy) {
+            if (pregnancy) return 600;
+            return 400; // Default
+        }
+
+        function calculateIodine(age, pregnancy, thyroid) {
+            if (pregnancy) return 220;
+            if (thyroid) return 150; // Standard amount, but thyroid patients should consult doctor
+            return 150; // Default
+        }
+
+        function generateRecommendations(age, gender, weight, height, 
+            diabetes, hypertension, pregnancy, pcod, thyroid, heart, kidney, osteoporosis, goal) {
+            
+            const recommendations = [];
+
+            // General recommendations
+            recommendations.push("Consume a variety of fruits and vegetables daily");
+            recommendations.push("Choose whole grains over refined carbohydrates");
+            recommendations.push("Limit added sugars and processed foods");
+
+            // Goal-specific recommendations
+            if (goal === 'lose') {
+                recommendations.push("Focus on protein-rich foods to maintain muscle mass during weight loss");
+                recommendations.push("Incorporate both cardio and strength training exercises");
+            } else if (goal === 'gain') {
+                recommendations.push("Increase calorie intake with nutrient-dense foods, not empty calories");
+                recommendations.push("Combine increased food intake with resistance training");
+            }
+
+            // Health condition recommendations
+            if (diabetes) {
+                recommendations.push("Monitor carbohydrate intake and distribute evenly throughout the day");
+                recommendations.push("Choose low glycemic index foods to help manage blood sugar");
+            }
+
+            if (hypertension) {
+                recommendations.push("Limit sodium intake to less than 2,300 mg per day");
+                recommendations.push("Increase potassium-rich foods like bananas, spinach, and sweet potatoes");
+            }
+
+            if (pcod) {
+                recommendations.push("Focus on anti-inflammatory foods like fatty fish, berries, and leafy greens");
+                recommendations.push("Consider a lower carbohydrate approach to manage insulin resistance");
+                recommendations.push("Include foods rich in omega-3 fatty acids");
+            }
+
+            if (thyroid) {
+                recommendations.push("Ensure adequate iodine intake through seafood, dairy, or iodized salt");
+                recommendations.push("Include selenium-rich foods like Brazil nuts, tuna, and eggs");
+                recommendations.push("Cook cruciferous vegetables to reduce goitrogenic effects");
+            }
+
+            if (heart) {
+                recommendations.push("Limit saturated and trans fats, focus on unsaturated fats");
+                recommendations.push("Increase soluble fiber intake from oats, beans, and apples");
+                recommendations.push("Consider the DASH diet for blood pressure management");
+            }
+
+            if (kidney) {
+                recommendations.push("Monitor protein intake as recommended");
+                recommendations.push("Limit sodium, potassium, and phosphorus if advised by your doctor");
+                recommendations.push("Stay hydrated but monitor fluid intake if on restrictions");
+            }
+
+            if (osteoporosis) {
+                recommendations.push("Ensure adequate calcium and vitamin D intake");
+                recommendations.push("Include weight-bearing exercises in your routine");
+                recommendations.push("Limit excessive caffeine and alcohol consumption");
+            }
+
+            if (pregnancy) {
+                recommendations.push("Ensure adequate intake of folate, iron, and calcium");
+                recommendations.push("Avoid raw or undercooked foods and limit caffeine");
+                recommendations.push("Eat small, frequent meals to manage nausea");
+            }
+
+            // Age and gender specific
+            if (age > 50) {
+                recommendations.push("Ensure adequate calcium and vitamin D for bone health");
+                recommendations.push("Consider B12 supplementation as absorption decreases with age");
+            }
+
+            if (gender === 'female' && !pregnancy) {
+                recommendations.push("Ensure adequate iron intake, especially if premenopausal");
+            }
+
+            return recommendations;
+        }
+
+        // Calculate on page load with default values
+        window.addEventListener('load', calculateNutrients);
+    </script>
+</body>
+</html>
